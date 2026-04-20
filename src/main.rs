@@ -30,6 +30,8 @@ struct District {
     id: i64,
     name: String,
     province_id: i64,
+    longitude: Option<f64>,
+    latitude: Option<f64>,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -37,6 +39,8 @@ struct Subdistrict {
     id: i64,
     name: String,
     district_id: i64,
+    longitude: Option<f64>,
+    latitude: Option<f64>,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -44,6 +48,8 @@ struct Village {
     id: i64,
     name: String,
     subdistrict_id: i64,
+    longitude: Option<f64>,
+    latitude: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -111,7 +117,7 @@ struct HealthResponse {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    dotenvy::dotenv().ok();
+    dotenvy::dotenv_override().ok();
 
     let database_url = build_database_url()?;
     let pool = PgPoolOptions::new()
@@ -184,7 +190,7 @@ async fn list_districts(
         validate_positive_id(province_id, "province_id")?;
 
         let districts = sqlx::query_as::<_, District>(
-            "SELECT id, name, province_id FROM districts WHERE province_id = $1 ORDER BY id ASC",
+            "SELECT id, name, province_id, longitude, latitude FROM districts WHERE province_id = $1 ORDER BY id ASC",
         )
         .bind(province_id)
         .fetch_all(&state.pool)
@@ -195,7 +201,9 @@ async fn list_districts(
     }
 
     let districts =
-        sqlx::query_as::<_, District>("SELECT id, name, province_id FROM districts ORDER BY id ASC")
+        sqlx::query_as::<_, District>(
+            "SELECT id, name, province_id, longitude, latitude FROM districts ORDER BY id ASC",
+        )
             .fetch_all(&state.pool)
             .await
             .map_err(map_sqlx_error)?;
@@ -210,7 +218,9 @@ async fn get_district(
     validate_positive_id(id, "district id")?;
 
     let district =
-        sqlx::query_as::<_, District>("SELECT id, name, province_id FROM districts WHERE id = $1")
+        sqlx::query_as::<_, District>(
+            "SELECT id, name, province_id, longitude, latitude FROM districts WHERE id = $1",
+        )
             .bind(id)
             .fetch_optional(&state.pool)
             .await
@@ -230,7 +240,7 @@ async fn list_subdistricts(
         validate_positive_id(district_id, "district_id")?;
 
         let subdistricts = sqlx::query_as::<_, Subdistrict>(
-            "SELECT id, name, district_id FROM subdistricts WHERE district_id = $1 ORDER BY id ASC",
+            "SELECT id, name, district_id, longitude, latitude FROM subdistricts WHERE district_id = $1 ORDER BY id ASC",
         )
         .bind(district_id)
         .fetch_all(&state.pool)
@@ -241,7 +251,7 @@ async fn list_subdistricts(
     }
 
     let subdistricts = sqlx::query_as::<_, Subdistrict>(
-        "SELECT id, name, district_id FROM subdistricts ORDER BY id ASC",
+        "SELECT id, name, district_id, longitude, latitude FROM subdistricts ORDER BY id ASC",
     )
     .fetch_all(&state.pool)
     .await
@@ -257,7 +267,9 @@ async fn get_subdistrict(
     validate_positive_id(id, "subdistrict id")?;
 
     let subdistrict =
-        sqlx::query_as::<_, Subdistrict>("SELECT id, name, district_id FROM subdistricts WHERE id = $1")
+        sqlx::query_as::<_, Subdistrict>(
+            "SELECT id, name, district_id, longitude, latitude FROM subdistricts WHERE id = $1",
+        )
             .bind(id)
             .fetch_optional(&state.pool)
             .await
@@ -277,7 +289,7 @@ async fn list_villages(
         validate_positive_id(subdistrict_id, "subdistrict_id")?;
 
         let villages = sqlx::query_as::<_, Village>(
-            "SELECT id, name, subdistrict_id FROM villages WHERE subdistrict_id = $1 ORDER BY id ASC",
+            "SELECT id, name, subdistrict_id, longitude, latitude FROM villages WHERE subdistrict_id = $1 ORDER BY id ASC",
         )
         .bind(subdistrict_id)
         .fetch_all(&state.pool)
@@ -288,7 +300,9 @@ async fn list_villages(
     }
 
     let villages =
-        sqlx::query_as::<_, Village>("SELECT id, name, subdistrict_id FROM villages ORDER BY id ASC")
+        sqlx::query_as::<_, Village>(
+            "SELECT id, name, subdistrict_id, longitude, latitude FROM villages ORDER BY id ASC",
+        )
             .fetch_all(&state.pool)
             .await
             .map_err(map_sqlx_error)?;
@@ -303,7 +317,9 @@ async fn get_village(
     validate_positive_id(id, "village id")?;
 
     let village =
-        sqlx::query_as::<_, Village>("SELECT id, name, subdistrict_id FROM villages WHERE id = $1")
+        sqlx::query_as::<_, Village>(
+            "SELECT id, name, subdistrict_id, longitude, latitude FROM villages WHERE id = $1",
+        )
             .bind(id)
             .fetch_optional(&state.pool)
             .await
@@ -322,7 +338,7 @@ async fn list_districts_by_province(
     validate_positive_id(id, "province id")?;
 
     let districts = sqlx::query_as::<_, District>(
-        "SELECT id, name, province_id FROM districts WHERE province_id = $1 ORDER BY id ASC",
+        "SELECT id, name, province_id, longitude, latitude FROM districts WHERE province_id = $1 ORDER BY id ASC",
     )
     .bind(id)
     .fetch_all(&state.pool)
@@ -339,7 +355,7 @@ async fn list_subdistricts_by_district(
     validate_positive_id(id, "district id")?;
 
     let subdistricts = sqlx::query_as::<_, Subdistrict>(
-        "SELECT id, name, district_id FROM subdistricts WHERE district_id = $1 ORDER BY id ASC",
+        "SELECT id, name, district_id, longitude, latitude FROM subdistricts WHERE district_id = $1 ORDER BY id ASC",
     )
     .bind(id)
     .fetch_all(&state.pool)
@@ -356,7 +372,7 @@ async fn list_villages_by_subdistrict(
     validate_positive_id(id, "subdistrict id")?;
 
     let villages = sqlx::query_as::<_, Village>(
-        "SELECT id, name, subdistrict_id FROM villages WHERE subdistrict_id = $1 ORDER BY id ASC",
+        "SELECT id, name, subdistrict_id, longitude, latitude FROM villages WHERE subdistrict_id = $1 ORDER BY id ASC",
     )
     .bind(id)
     .fetch_all(&state.pool)

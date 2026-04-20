@@ -2,10 +2,12 @@
 name = "rust-region-api"
 version = "0.1.0"
 edition = "2024"
+default-run = "rust-region-api"
 
 [dependencies]
 axum = { version = "0.8.9", features = ["macros"] }
 dotenvy = "0.15.7"
+sea-orm-migration = { version = "1.1.17", features = ["runtime-tokio-rustls", "sqlx-postgres"] }
 serde = { version = "1.0.228", features = ["derive"] }
 sqlx = { version = "0.8.6", features = ["runtime-tokio-native-tls", "postgres"] }
 tokio = { version = "1.52.1", features = ["full"] }
