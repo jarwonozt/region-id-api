@@ -185,6 +185,7 @@ Error:
 
 - src/main.rs: API server, routing, handlers, and PostgreSQL connection setup
 - .env.example: sample environment variables
+- docs/production-installation.md: production installation guide
 - Cargo.toml: project dependencies and metadata
 
 ## License
