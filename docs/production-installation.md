@@ -242,3 +242,4 @@ If the app cannot bind to the configured address, change `APP_ADDR` or stop the 
 - [README.md](../README.md)
 - [.env.example](../.env.example)
 - [src/main.rs](../src/main.rs)
+- [migration-workflow.md](./migration-workflow.md)

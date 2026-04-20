@@ -92,6 +92,8 @@ http://0.0.0.0:3000
 
 This project uses SeaORM migration to manage schema changes.
 
+For team workflow and release policy, see [docs/migration-workflow.md](docs/migration-workflow.md).
+
 Useful commands:
 
 ```bash
@@ -221,6 +223,7 @@ Error:
 - src/migration/: migration definitions
 - .env.example: sample environment variables
 - docs/production-installation.md: production installation guide
+- docs/migration-workflow.md: migration SOP for local, staging, and production
 - Cargo.toml: project dependencies and metadata
 
 ## License
