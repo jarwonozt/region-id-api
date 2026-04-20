@@ -7,11 +7,12 @@ This guide explains how to install and run the Region ID API in a production env
 Region ID API is a Rust-based REST service built with Axum and SQLx. It connects to an existing PostgreSQL database that contains these tables:
 
 - provinces
-- districts
-- subdistricts
-- villages
+- districts (includes longitude, latitude)
+- subdistricts (includes longitude, latitude)
+- villages (includes longitude, latitude)
 
 The API is read-only and exposes hierarchical endpoints for region data.
+Schema provisioning is managed by SeaORM migrations.
 
 ## Prerequisites
 
@@ -20,7 +21,7 @@ Before installing the application in production, make sure the following require
 - Linux server or compatible production host
 - Rust toolchain installed via rustup
 - PostgreSQL 13 or later
-- A valid region-id database with the required tables
+- A valid region-id-01 database (schema created via migration)
 - Network access from the application host to the PostgreSQL server
 - A dedicated system user for running the service
 
@@ -51,7 +52,7 @@ cargo --version
 
 ## Step 2: Prepare the Database
 
-Ensure the PostgreSQL database exists and contains the required tables.
+Ensure the PostgreSQL database exists. Required tables will be created by migration.
 
 Example environment values:
 
@@ -59,7 +60,7 @@ Example environment values:
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_DATABASE=region-id
+DB_DATABASE=region-id-01
 DB_USERNAME=postgres
 DB_PASSWORD=your_secure_password
 ```
@@ -98,7 +99,25 @@ The optimized binary will be available at:
 target/release/rust-region-api
 ```
 
-## Step 5: Run the Service
+## Step 5: Run Database Migration
+
+Apply schema migrations before running the API service:
+
+```bash
+cargo run --bin migrate -- up
+```
+
+Optional migration commands:
+
+```bash
+# Check migration status
+cargo run --bin migrate -- status
+
+# Rebuild schema from scratch (destructive)
+cargo run --bin migrate -- fresh
+```
+
+## Step 6: Run the Service
 
 Run the binary manually for a quick smoke test:
 
@@ -108,7 +127,7 @@ APP_ADDR=127.0.0.1:3000 target/release/rust-region-api
 
 If the application starts successfully, it should print the active address in the terminal.
 
-## Step 6: Create a systemd Service
+## Step 7: Create a systemd Service
 
 Create a service file, for example:
 
@@ -145,7 +164,7 @@ sudo systemctl start region-id-api
 sudo systemctl status region-id-api
 ```
 
-## Step 7: Configure Reverse Proxy
+## Step 8: Configure Reverse Proxy
 
 Use Nginx or a similar reverse proxy to expose the API to the public internet.
 
@@ -168,7 +187,7 @@ server {
 
 Reload Nginx after updating the configuration.
 
-## Step 8: Verify the Deployment
+## Step 9: Verify the Deployment
 
 Check the health endpoint:
 
@@ -206,6 +225,14 @@ Check the following:
 - Database name exists
 - Firewall or security groups allow access
 
+### Migration failures
+
+If migration commands fail:
+
+- Verify the `.env` file points to the correct database
+- Ensure the database user has CREATE, ALTER, and DROP permissions
+- Run `cargo run --bin migrate -- status` to inspect migration state
+
 ### Port already in use
 
 If the app cannot bind to the configured address, change `APP_ADDR` or stop the conflicting process.
@@ -215,3 +242,4 @@ If the app cannot bind to the configured address, change `APP_ADDR` or stop the 
 - [README.md](../README.md)
 - [.env.example](../.env.example)
 - [src/main.rs](../src/main.rs)
+- [migration-workflow.md](./migration-workflow.md)

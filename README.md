@@ -2,7 +2,7 @@
 
 High-performance REST API for Indonesian administrative regions built with Rust, Axum, and PostgreSQL.
 
-This service is read-only and uses existing relational tables in the region-id database:
+This service is read-only and uses relational tables in the region-id-01 database:
 - provinces
 - districts
 - subdistricts
@@ -12,6 +12,7 @@ This service is read-only and uses existing relational tables in the region-id d
 
 - Fast HTTP API powered by Axum + Tokio
 - PostgreSQL access via SQLx
+- SeaORM-based migration support
 - Hierarchical region endpoints
 - Query-based filtering support
 - Consistent JSON error format
@@ -26,29 +27,20 @@ This service is read-only and uses existing relational tables in the region-id d
 
 ## Data Model
 
-The API expects these existing tables in PostgreSQL:
+The API uses these tables in PostgreSQL (created via migration):
 
-1. provinces
-   - id (bigint)
-   - name (varchar)
-2. districts
-   - id (bigint)
-   - name (varchar)
-   - province_id (bigint)
-3. subdistricts
-   - id (bigint)
-   - name (varchar)
-   - district_id (bigint)
-4. villages
-   - id (bigint)
-   - name (varchar)
-   - subdistrict_id (bigint)
+| Table | Columns |
+|---|---|
+| provinces | id (bigint), name (varchar) |
+| districts | id (bigint), name (varchar), province_id (bigint), longitude (double precision, nullable), latitude (double precision, nullable) |
+| subdistricts | id (bigint), name (varchar), district_id (bigint), longitude (double precision, nullable), latitude (double precision, nullable) |
+| villages | id (bigint), name (varchar), subdistrict_id (bigint), longitude (double precision, nullable), latitude (double precision, nullable) |
 
 ## Prerequisites
 
 - Rust toolchain installed
 - PostgreSQL running
-- Database region-id available with the tables above
+- Database region-id-01 available (tables can be created using migration)
 
 ## Environment Configuration
 
@@ -58,7 +50,7 @@ Create a file named .env in the project root:
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_DATABASE=region-id
+DB_DATABASE=region-id-01
 DB_USERNAME=postgres
 DB_PASSWORD=
 APP_ADDR=0.0.0.0:3000
@@ -69,6 +61,14 @@ Notes:
 - APP_ADDR defaults to 0.0.0.0:3000 when not set.
 
 ## Run Locally
+
+Run database migrations first:
+
+```bash
+cargo run --bin migrate -- up
+```
+
+Then start the API server:
 
 ```bash
 cargo run
@@ -87,6 +87,35 @@ http://0.0.0.0:3000
 - Invalid input returns HTTP 400
 - Missing records return HTTP 404
 - Database/internal errors return HTTP 500
+
+## Database Migration (SeaORM)
+
+This project uses SeaORM migration to manage schema changes.
+
+For team workflow and release policy, see [docs/migration-workflow.md](docs/migration-workflow.md).
+
+Useful commands:
+
+```bash
+# Apply all pending migrations
+cargo run --bin migrate -- up
+
+# Show migration status
+cargo run --bin migrate -- status
+
+# Roll back the last migration
+cargo run --bin migrate -- down
+
+# Drop all tables and re-run migrations (destructive)
+cargo run --bin migrate -- fresh
+```
+
+Current migrations create these tables:
+
+- provinces
+- districts (includes longitude, latitude)
+- subdistricts (includes longitude, latitude)
+- villages (includes longitude, latitude)
 
 ## Endpoints
 
@@ -149,7 +178,9 @@ District:
 {
   "id": 3171,
   "name": "JAKARTA SELATAN",
-  "province_id": 31
+  "province_id": 31,
+  "longitude": 106.84513,
+  "latitude": -6.22211
 }
 ```
 
@@ -159,7 +190,9 @@ Subdistrict:
 {
   "id": 3171010,
   "name": "TEBET",
-  "district_id": 3171
+  "district_id": 3171,
+  "longitude": 106.85221,
+  "latitude": -6.22978
 }
 ```
 
@@ -169,7 +202,9 @@ Village:
 {
   "id": 3171010001,
   "name": "MENTENG DALAM",
-  "subdistrict_id": 3171010
+  "subdistrict_id": 3171010,
+  "longitude": 106.84591,
+  "latitude": -6.23626
 }
 ```
 
@@ -184,8 +219,11 @@ Error:
 ## Project Structure
 
 - src/main.rs: API server, routing, handlers, and PostgreSQL connection setup
+- src/bin/migrate.rs: SeaORM migration CLI entry point
+- src/migration/: migration definitions
 - .env.example: sample environment variables
 - docs/production-installation.md: production installation guide
+- docs/migration-workflow.md: migration SOP for local, staging, and production
 - Cargo.toml: project dependencies and metadata
 
 ## License
