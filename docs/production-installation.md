@@ -52,7 +52,7 @@ cargo --version
 
 ## Step 2: Prepare the Database
 
-Ensure the PostgreSQL database exists and contains the required tables.
+Ensure the PostgreSQL database exists. Required tables will be created by migration.
 
 Example environment values:
 

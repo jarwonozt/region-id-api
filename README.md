@@ -2,7 +2,7 @@
 
 High-performance REST API for Indonesian administrative regions built with Rust, Axum, and PostgreSQL.
 
-This service is read-only and uses existing relational tables in the region-id database:
+This service is read-only and uses relational tables in the region-id-01 database:
 - provinces
 - districts
 - subdistricts
@@ -27,29 +27,14 @@ This service is read-only and uses existing relational tables in the region-id d
 
 ## Data Model
 
-The API expects these existing tables in PostgreSQL:
+The API uses these tables in PostgreSQL (created via migration):
 
-1. provinces
-   - id (bigint)
-   - name (varchar)
-2. districts
-   - id (bigint)
-   - name (varchar)
-   - province_id (bigint)
-  - longitude (double precision, nullable)
-  - latitude (double precision, nullable)
-3. subdistricts
-   - id (bigint)
-   - name (varchar)
-   - district_id (bigint)
-  - longitude (double precision, nullable)
-  - latitude (double precision, nullable)
-4. villages
-   - id (bigint)
-   - name (varchar)
-   - subdistrict_id (bigint)
-  - longitude (double precision, nullable)
-  - latitude (double precision, nullable)
+| Table | Columns |
+|---|---|
+| provinces | id (bigint), name (varchar) |
+| districts | id (bigint), name (varchar), province_id (bigint), longitude (double precision, nullable), latitude (double precision, nullable) |
+| subdistricts | id (bigint), name (varchar), district_id (bigint), longitude (double precision, nullable), latitude (double precision, nullable) |
+| villages | id (bigint), name (varchar), subdistrict_id (bigint), longitude (double precision, nullable), latitude (double precision, nullable) |
 
 ## Prerequisites
 
@@ -123,7 +108,7 @@ cargo run --bin migrate -- down
 cargo run --bin migrate -- fresh
 ```
 
-Current migration creates these tables:
+Current migrations create these tables:
 
 - provinces
 - districts (includes longitude, latitude)
